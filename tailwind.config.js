@@ -57,10 +57,10 @@ module.exports = {
         'body-md': ['16px', { lineHeight: '1.5', fontWeight: '400', letterSpacing: '0' }],
         'body-sm': ['14px', { lineHeight: '1.5', fontWeight: '400', letterSpacing: '0' }],
         'button-md': ['15px', { lineHeight: '1', fontWeight: '500', letterSpacing: '0' }],
-        'button-sm': ['13px', { lineHeight: '1', fontWeight: '500', letterSpacing: '0' }],
+        'button-sm': ['14px', { lineHeight: '1', fontWeight: '500', letterSpacing: '0' }],
         'caption-md': ['14px', { lineHeight: '1.5', fontWeight: '500', letterSpacing: '0' }],
-        'caption-sm': ['12px', { lineHeight: '1.5', fontWeight: '500', letterSpacing: '0' }],
-        'label-xs': ['12px', { lineHeight: '1', fontWeight: '600', letterSpacing: '0.05em' }],
+        'caption-sm': ['13px', { lineHeight: '1.5', fontWeight: '500', letterSpacing: '0' }],
+        'label-xs': ['13px', { lineHeight: '1', fontWeight: '600', letterSpacing: '0.05em' }],
       },
       spacing: {},
       keyframes: {

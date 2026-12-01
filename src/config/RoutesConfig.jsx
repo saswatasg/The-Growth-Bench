@@ -17,13 +17,28 @@ const GrowthScorecard = React.lazy(() => import('@/pages/GrowthScorecard'));
 const Privacy = React.lazy(() => import('@/pages/Privacy'));
 const Terms = React.lazy(() => import('@/pages/Terms'));
 const AdminLogin = React.lazy(() => import('@/pages/AdminLogin'));
-const AdminDashboard = React.lazy(() => import('@/pages/AdminDashboard'));
 const TrainingLanding = React.lazy(() => import('@/pages/training/TrainingLanding'));
 const TrainingEnroll = React.lazy(() => import('@/pages/training/TrainingEnroll'));
 const CertificateVerify = React.lazy(() => import('@/pages/training/CertificateVerify'));
 const Assessment = React.lazy(() => import('@/pages/training/Assessment'));
-const AdminCertificates = React.lazy(() => import('@/pages/admin/AdminCertificates'));
 const NotFound = React.lazy(() => import('@/pages/NotFound'));
+
+// Admin pages
+const AdminDashboard = React.lazy(() => import('@/components/admin/Dashboard'));
+const BlogManager = React.lazy(() => import('@/components/admin/BlogManager'));
+const SeoManager = React.lazy(() => import('@/components/admin/SeoManager'));
+const CertManager = React.lazy(() => import('@/components/admin/CertManager'));
+const DiscountManager = React.lazy(() => import('@/components/admin/DiscountManager'));
+const QuestionManager = React.lazy(() => import('@/components/admin/QuestionManager'));
+const SettingsManager = React.lazy(() => import('@/components/admin/SettingsManager'));
+const ActivityLog = React.lazy(() => import('@/components/admin/ActivityLog'));
+
+const AdminLoader = () => (
+  <div className="flex flex-col justify-center items-center min-h-[40vh] w-full gap-4">
+    <div className="w-10 h-10 rounded-full bg-soft-cloud animate-pulse"></div>
+    <div className="w-24 h-3 rounded bg-soft-cloud animate-pulse"></div>
+  </div>
+);
 
 const PageLoader = () => (
   <div className="flex flex-col justify-center items-center min-h-[calc(100vh-200px)] w-full gap-4">
@@ -51,15 +66,25 @@ const RoutesConfig = () => {
         <Route path="/growth-scorecard" element={<GrowthScorecard />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-        <Route path="/admin/claude-practitioner" element={<AdminRoute><AdminCertificates /></AdminRoute>} />
 
         {/* Training portal */}
         <Route path="/training/claude-practitioner" element={<TrainingLanding />} />
         <Route path="/training/claude-practitioner/enroll" element={<TrainingEnroll />} />
         <Route path="/training/claude-practitioner/verify" element={<CertificateVerify />} />
         <Route path="/training/claude-practitioner/assessment" element={<Assessment />} />
+
+        {/* Admin routes */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminRoute />}>
+          <Route index element={<Suspense fallback={<AdminLoader />}><AdminDashboard /></Suspense>} />
+          <Route path="blog" element={<Suspense fallback={<AdminLoader />}><BlogManager /></Suspense>} />
+          <Route path="seo" element={<Suspense fallback={<AdminLoader />}><SeoManager /></Suspense>} />
+          <Route path="certificates" element={<Suspense fallback={<AdminLoader />}><CertManager /></Suspense>} />
+          <Route path="discounts" element={<Suspense fallback={<AdminLoader />}><DiscountManager /></Suspense>} />
+          <Route path="questions" element={<Suspense fallback={<AdminLoader />}><QuestionManager /></Suspense>} />
+          <Route path="settings" element={<Suspense fallback={<AdminLoader />}><SettingsManager /></Suspense>} />
+          <Route path="activity" element={<Suspense fallback={<AdminLoader />}><ActivityLog /></Suspense>} />
+        </Route>
 
         {/* Redirects from old routes */}
         <Route path="/case-studies" element={<Navigate to="/proof" replace />} />

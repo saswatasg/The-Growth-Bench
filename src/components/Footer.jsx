@@ -2,15 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MessageCircle } from 'lucide-react';
 import { WHATSAPP_URL } from '@/lib/constants';
+import { CONTACT_EMAIL } from '@/lib/training';
 
 const footerLinks = {
   Services: [
-    { label: 'AI Implementation', to: '/services' },
-    { label: 'Growth Strategy', to: '/services' },
-    { label: 'Website & Development', to: '/services' },
-    { label: 'Ads', to: '/services' },
-    { label: 'CRO', to: '/services' },
-    { label: 'Analytics & Reporting', to: '/services' },
+    { label: 'AI Implementation', to: '/services#ai-implementation' },
+    { label: 'Growth Strategy', to: '/services#growth-strategy' },
+    { label: 'Website & Development', to: '/services#website-development' },
+    { label: 'Ads', to: '/services#ads' },
+    { label: 'CRO', to: '/services#cro' },
+    { label: 'Analytics & Reporting', to: '/services#analytics' },
   ],
   Resources: [
     { label: 'Insights', to: '/resources' },
@@ -39,8 +40,8 @@ const Footer = () => {
             </p>
             <ul className="space-y-3">
               <li>
-                <a href="mailto:saswatasg@gmail.com" className="text-body-sm text-stone no-underline hover:text-canvas transition-colors flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5" /> saswatasg@gmail.com
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-body-sm text-stone no-underline hover:text-canvas transition-colors flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5" /> {CONTACT_EMAIL}
                 </a>
               </li>
               <li>
@@ -72,7 +73,7 @@ const Footer = () => {
       <div className="border-t border-stone/10">
         <div className="container-site flex flex-col md:flex-row items-center justify-between py-6 gap-4">
           <p className="text-caption-sm text-stone">
-            &copy; 2026 The Growth Bench. All rights reserved.
+            &copy; {new Date().getFullYear()} The Growth Bench. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <Link to="/privacy" className="text-caption-sm text-stone no-underline hover:text-canvas transition-colors">Privacy</Link>

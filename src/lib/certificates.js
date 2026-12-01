@@ -102,65 +102,15 @@ export function generateCertificateHTML(data) {
   `;
 }
 
-// Download certificate as PNG
-export async function downloadCertificatePNG(certData) {
+// Download certificate as HTML file (reliable cross-browser)
+export function downloadCertificateHTML(certData) {
   const data = buildCertificateData(certData);
   const html = generateCertificateHTML(data);
-
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  container.style.position = 'fixed';
-  container.style.left = '-9999px';
-  container.style.top = '0';
-  document.body.appendChild(container);
-
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1056;
-    canvas.height = 816;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#F8F7F4';
-    ctx.fillRect(0, 0, 1056, 816);
-
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="1056" height="816">
-        <foreignObject width="1056" height="816">
-          ${html}
-        </foreignObject>
-      </svg>
-    `;
-
-    const img = new Image();
-    const blob = new Blob([svg], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    return new Promise((resolve) => {
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
-        canvas.toBlob((blob) => {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `certificate-${data.certId}.png`;
-          a.click();
-          URL.revokeObjectURL(a.href);
-          resolve();
-        }, 'image/png');
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        const htmlBlob = new Blob([`<!DOCTYPE html><html><head><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');</style></head><body>${html}</body></html>`], { type: 'text/html' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(htmlBlob);
-        a.download = `certificate-${data.certId}.html`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        resolve();
-      };
-      img.src = url;
-    });
-  } finally {
-    document.body.removeChild(container);
-  }
+  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Certificate — ${data.certId}</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f5f5;}@media print{body{margin:0;background:white;}.certificate-wrapper{width:100%;height:auto;aspect-ratio:1056/816;}}</style></head><body>${html}</body></html>`;
+  const blob = new Blob([fullHtml], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `certificate-${data.certId}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }

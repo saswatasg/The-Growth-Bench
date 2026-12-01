@@ -8,23 +8,28 @@ import MarqueeBar from '@/components/home/MarqueeBar';
 import ServicesOverview from '@/components/home/ServicesOverview';
 import GrowthTimeline from '@/components/GrowthTimeline';
 import ActivityProof from '@/components/ActivityProof';
-import { loadPosts } from '@/lib/blogUtils';
-import { testimonialsData } from '@/data/testimonials';
+import { fetchPostsFromSupabase, fetchTestimonialsFromSupabase } from '@/lib/blogUtils';
+import { testimonialsData as defaultTestimonials } from '@/data/testimonials';
 import { fadeUp, staggerContainer, staggerChild } from '@/lib/motion';
 
 const Home = () => {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [posts, setPosts] = useState([]);
+  const [testimonials, setTestimonials] = useState(defaultTestimonials);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTestimonial(prev => (prev + 1) % testimonialsData.length);
-    }, 5000);
-    return () => clearInterval(timer);
+    fetchTestimonialsFromSupabase().then(setTestimonials);
   }, []);
 
   useEffect(() => {
-    setPosts(loadPosts());
+    const timer = setInterval(() => {
+      setCurrentTestimonial(prev => (prev + 1) % testimonials.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [testimonials.length]);
+
+  useEffect(() => {
+    fetchPostsFromSupabase().then(setPosts);
   }, []);
 
   return (
@@ -67,16 +72,16 @@ const Home = () => {
                 transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
                 className="p-8 md:p-10 border border-hairline-soft bg-canvas max-w-2xl mx-auto"
               >
-                <p className="text-body-md text-mute leading-relaxed mb-6">{testimonialsData[currentTestimonial].text}</p>
+                <p className="text-body-md text-mute leading-relaxed mb-6">{testimonials[currentTestimonial].text}</p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-ink/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-caption-sm text-ink font-bold">{testimonialsData[currentTestimonial].name.split(' ').map(n => n[0]).join('')}</span>
+                    <span className="text-caption-sm text-ink font-bold">{testimonials[currentTestimonial].name.split(' ').map(n => n[0]).join('')}</span>
                   </div>
                   <div>
-                    <p className="text-body-sm font-medium text-ink">{testimonialsData[currentTestimonial].name}</p>
-                    <p className="text-caption-sm text-mute">{testimonialsData[currentTestimonial].title}</p>
-                    {testimonialsData[currentTestimonial].metric && (
-                      <span className="text-label-xs text-success">{testimonialsData[currentTestimonial].metric}</span>
+                    <p className="text-body-sm font-medium text-ink">{testimonials[currentTestimonial].name}</p>
+                    <p className="text-caption-sm text-mute">{testimonials[currentTestimonial].title}</p>
+                    {testimonials[currentTestimonial].metric && (
+                      <span className="text-label-xs text-success">{testimonials[currentTestimonial].metric}</span>
                     )}
                   </div>
                 </div>
@@ -85,7 +90,7 @@ const Home = () => {
           </div>
 
           <div className="flex justify-center gap-2">
-            {testimonialsData.map((_, i) => (
+            {testimonials.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrentTestimonial(i)}

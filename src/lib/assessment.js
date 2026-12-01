@@ -1,15 +1,12 @@
-// Assessment business logic — 85-question bank, scoring, randomization
-// 2 attempts × 20 questions each, 40 minutes, 60% to pass
+// Assessment client — question structure for rendering + server-side scoring
+// Answers are NEVER sent to the client bundle. Scoring happens server-side.
 
 import { PASS_THRESHOLD, MAX_ATTEMPTS, TIMER_MINUTES, QUESTION_COUNT } from './training';
 
 export { TIMER_MINUTES, QUESTION_COUNT };
 
 // ═══════════════════════════════════════════════════════════════
-// QUESTION BANK — 85 well-researched questions
-// Day 1: Claude Foundations (30 questions)
-// Day 2: Skills, Connectors, Automation (30 questions)
-// Day 3: MCP, Cost Optimization, Strategy (25 questions)
+// QUESTION BANK — 85 questions (CLIENT-SAFE: no answers/explanations)
 // ═══════════════════════════════════════════════════════════════
 
 export const QUESTION_BANK = [
@@ -29,8 +26,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Claude Desktop — use the desktop app for offline access' },
         { id: 'd', text: 'Claude Code — write a script to auto-generate' },
       ],
-      correct: 'b',
-      explanation: 'Projects lets you upload documents as persistent context. Each generation inherits brand voice and keywords without re-prompting.',
     },
   },
   {
@@ -43,8 +38,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Claude Artifacts' },
         { id: 'd', text: 'Claude Code' },
       ],
-      correctOrder: ['b', 'c', 'a', 'd'],
-      explanation: 'Projects handles large documents best (persistent context). Artifacts structures the output. Chat works for quick extraction. Code is least relevant.',
     },
   },
   {
@@ -58,8 +51,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Use Claude Desktop and save files to your local machine' },
         { id: 'd', text: 'Use Claude Code to build a custom knowledge base' },
       ],
-      correct: 'b',
-      explanation: 'Projects provide persistent context. Uploaded documents stay available across all conversations in that project.',
     },
   },
   {
@@ -74,8 +65,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Log all AI interactions for quality monitoring' },
         { id: 'e', text: 'Use Claude to handle sensitive complaints without human oversight' },
       ],
-      correct: ['b', 'c', 'd'],
-      explanation: 'Responsible AI requires human oversight (b), clear escalation rules (c), and logging (d). No review (a) and unsupervised complaints (e) are risky.',
     },
   },
   {
@@ -89,8 +78,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Their prompts are too short' },
         { id: 'd', text: 'They need to upgrade to a paid plan' },
       ],
-      correct: 'a',
-      explanation: 'Chat starts fresh each time. Projects preserve context — brand docs, past discussions, and knowledge files stay loaded.',
     },
   },
   {
@@ -104,8 +91,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Upload the returns policy and product catalog to Claude Projects' },
         { id: 'e', text: 'Roll out to 100% of traffic with human-review monitoring' },
       ],
-      correctOrder: ['a', 'd', 'b', 'c', 'e'],
-      explanation: 'Define rules first (a), set up context (d), build the Skill (b), test small (c), then full rollout (e).',
     },
   },
   {
@@ -119,8 +104,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Switch to a different AI model that doesn\'t hallucinate' },
         { id: 'd', text: 'Use Claude Code instead, which has access to real data' },
       ],
-      correct: 'b',
-      explanation: 'All LLMs can hallucinate. The solution is to provide real data as context and verify outputs.',
     },
   },
   {
@@ -133,8 +116,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A coding environment for building Claude integrations' },
         { id: 'd', text: 'A mobile app for accessing Claude on the go' },
       ],
-      correct: 'b',
-      explanation: 'Projects are persistent workspaces with custom instructions, reference files, and accumulated conversation context.',
     },
   },
   {
@@ -148,8 +129,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Machine learning models' },
         { id: 'e', text: 'Mermaid diagrams and Markdown documents' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Artifacts can create code, HTML, SVG, diagrams, documents, and downloadable files. Claude does not create ML models.',
     },
   },
   {
@@ -162,8 +141,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Only basic Chat with limited messages' },
         { id: 'd', text: 'Chat, Projects, and Claude Code' },
       ],
-      correct: 'a',
-      explanation: 'Free tier includes chat, Artifacts, web search, image/file analysis, Memory, Skills, Connectors, voice mode, and incognito chats.',
     },
   },
   {
@@ -177,8 +154,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Claude Code — multi-file editing with terminal access' },
         { id: 'd', text: 'Claude Desktop — use the native app' },
       ],
-      correct: 'c',
-      explanation: 'Claude Code is built for multi-file editing, code generation, refactoring, and running terminal commands.',
     },
   },
   {
@@ -191,8 +166,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Max 5x ($100/month)' },
         { id: 'd', text: 'Team Standard ($25/seat/month)' },
       ],
-      correctOrder: ['b', 'a', 'd', 'c'],
-      explanation: 'Free ($0) < Pro ($20) < Team Standard ($25/seat) < Max 5x ($100).',
     },
   },
   {
@@ -205,8 +178,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'PDF documents' },
         { id: 'd', text: 'Spreadsheets' },
       ],
-      correct: 'b',
-      explanation: 'Claude does not generate images — it only analyzes and reads them. It can create text, code, documents, and data files.',
     },
   },
   {
@@ -220,8 +191,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'A built-in code editor' },
         { id: 'e', text: 'Shared access for team collaboration (Team/Enterprise)' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Projects have custom instructions, reference files, conversation context, and sharing (Team/Enterprise). No built-in code editor.',
     },
   },
   {
@@ -235,8 +204,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Tell Claude to "never make mistakes"' },
         { id: 'd', text: 'Switch to a different AI model' },
       ],
-      correct: 'b',
-      explanation: 'The fix is context (upload correct policy) plus process (human review). Prompts alone can\'t prevent errors.',
     },
   },
   {
@@ -249,8 +216,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A coding environment for developers' },
         { id: 'd', text: 'A customer support platform' },
       ],
-      correct: 'a',
-      explanation: 'Cowork brings Claude Code\'s agentic capabilities to Desktop for knowledge work — direct file access, sub-agents, professional outputs, scheduled tasks.',
     },
   },
   {
@@ -264,8 +229,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Make phone calls to customers' },
         { id: 'e', text: 'Run while the Desktop app is open and computer is awake' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Scheduled tasks can generate reports, monitor data, and send follow-ups. They require the Desktop app to be open. Claude cannot make phone calls.',
     },
   },
   {
@@ -278,8 +241,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Chat is free; Projects require a paid plan' },
         { id: 'd', text: 'They are the same feature with different names' },
       ],
-      correct: 'a',
-      explanation: 'Chat starts with no memory of previous conversations. Projects maintain uploaded files, custom instructions, and conversation history.',
     },
   },
   {
@@ -292,8 +253,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Internal reporting and analytics' },
         { id: 'd', text: 'Sales email personalization' },
       ],
-      correctOrder: ['a', 'b', 'c', 'd'],
-      explanation: 'Support automation has the highest ROI and volume. Content generation scales next. Internal reporting is important but lower urgency. Sales emails are last.',
     },
   },
   {
@@ -306,8 +265,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'The number of conversations Claude can remember' },
         { id: 'd', text: 'The size of files Claude can upload' },
       ],
-      correct: 'a',
-      explanation: 'The context window is the total amount of text (input + output) Claude can handle in a single conversation turn.',
     },
   },
   {
@@ -321,8 +278,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Audio and video files' },
         { id: 'e', text: 'Source code files' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Claude analyzes text, images, spreadsheets, and code. It cannot process audio or video files.',
     },
   },
   {
@@ -335,8 +290,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'When you need to use a different model' },
         { id: 'd', text: 'Desktop and web are identical in features' },
       ],
-      correct: 'a',
-      explanation: 'Desktop adds Cowork (local file access, sub-agents), scheduled tasks, and computer use (beta). Web has all other features.',
     },
   },
   {
@@ -349,8 +302,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A file that stores conversation history' },
         { id: 'd', text: 'A billing configuration file' },
       ],
-      correct: 'a',
-      explanation: 'CLAUDE.md contains coding standards, architecture decisions, and preferred libraries. It loads automatically at the start of every Claude Code session.',
     },
   },
   {
@@ -363,8 +314,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Create a new Project in Claude' },
         { id: 'd', text: 'Set custom instructions (tone, rules, constraints)' },
       ],
-      correctOrder: ['c', 'd', 'b', 'a'],
-      explanation: 'Create project first (c), set instructions (d), upload files (b), then start conversations (a).',
     },
   },
   {
@@ -378,8 +327,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Build a separate Skill for each language' },
         { id: 'd', text: 'Use a translation API before sending to Claude' },
       ],
-      correct: 'b',
-      explanation: 'Claude handles multiple languages — the issue is likely missing context. Adding language detection and Hindi templates is the simplest fix.',
     },
   },
   {
@@ -393,8 +340,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Generate images on the go' },
         { id: 'e', text: 'Connect to interactive apps (live charts, diagrams)' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Mobile supports Cowork (beta), Dispatch, Code via browser, and interactive apps. Claude does not generate images.',
     },
   },
   {
@@ -407,8 +352,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A file sharing feature' },
         { id: 'd', text: 'A team messaging tool' },
       ],
-      correct: 'a',
-      explanation: 'Dispatch pairs the mobile app with Desktop — send tasks from your phone that execute on your computer.',
     },
   },
   {
@@ -421,8 +364,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Pro gives access to a different model' },
         { id: 'd', text: 'Pro removes all usage limits' },
       ],
-      correct: 'a',
-      explanation: 'Pro adds Claude Code, Cowork, Design, Projects, Research mode, and 5x usage limits. Same models available.',
     },
   },
   {
@@ -435,8 +376,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Claude will share your data with competitors' },
         { id: 'd', text: 'No enterprise security features (SSO, audit logs, RBAC)' },
       ],
-      correct: ['a', 'b', 'd'],
-      explanation: 'Free/Pro plans lack DPAs and enterprise security. Data may be used for training. Claude does not share data with competitors.',
     },
   },
   {
@@ -449,8 +388,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Internal reporting and analytics' },
         { id: 'd', text: 'Sales email personalization' },
       ],
-      correctOrder: ['a', 'b', 'c', 'd'],
-      explanation: 'Support automation has the highest volume and cost savings. Content generation scales next. Reporting is important but lower volume. Sales emails are last.',
     },
   },
 
@@ -468,8 +405,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A type of MCP connector' },
         { id: 'd', text: 'A coding framework for building AI apps' },
       ],
-      correct: 'a',
-      explanation: 'A Skill is a reusable package containing a SKILL.md file with instructions, plus optional supporting files, scripts, and dependencies.',
     },
   },
   {
@@ -483,8 +418,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'A built-in database' },
         { id: 'e', text: 'Dependencies declaration' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Skills can include SKILL.md, reference files, executable scripts, and dependency declarations. No built-in database.',
     },
   },
   {
@@ -497,8 +430,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'The full instruction set' },
         { id: 'd', text: 'API keys and credentials' },
       ],
-      correct: 'a',
-      explanation: 'SKILL.md requires `name` and `description` in YAML frontmatter. Description is strongly recommended for routing.',
     },
   },
   {
@@ -511,8 +442,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Test the Skill incrementally' },
         { id: 'd', text: 'Define the Skill\'s purpose and scope' },
       ],
-      correctOrder: ['d', 'b', 'a', 'c'],
-      explanation: 'Define purpose first (d), write instructions (b), add supporting files (a), then test (c).',
     },
   },
   {
@@ -525,8 +454,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Skills are only loaded when explicitly called by the user' },
         { id: 'd', text: 'Skills are embedded in every conversation automatically' },
       ],
-      correct: 'a',
-      explanation: 'Progressive disclosure means only lightweight metadata loads initially. The full Skill body loads only when Claude determines the task matches.',
     },
   },
   {
@@ -540,8 +467,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Enterprise: pushed via managed settings' },
         { id: 'e', text: 'Cloud: stored on Anthropic\'s servers' },
       ],
-      correct: ['a', 'b', 'c', 'd'],
-      explanation: 'Skills can be stored in personal, project, plugin, or enterprise locations. They are not stored on Anthropic\'s cloud servers.',
     },
   },
   {
@@ -554,8 +479,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Personal > Project > Enterprise > Bundled' },
         { id: 'd', text: 'All load equally' },
       ],
-      correct: 'a',
-      explanation: 'Enterprise skills take priority, then personal, then project-specific, then bundled skills.',
     },
   },
   {
@@ -568,8 +491,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Skills are automatically shared with all team members' },
         { id: 'd', text: 'Post the Skill on a public marketplace' },
       ],
-      correct: 'a',
-      explanation: 'Skills can be uploaded as ZIP files via Settings > Skills on claude.ai, or pushed through Enterprise managed settings.',
     },
   },
   {
@@ -583,8 +504,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Make one large Skill that handles everything' },
         { id: 'e', text: 'Test incrementally after each significant change' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Focused Skills compose better than one large Skill. Clear descriptions help routing. Examples improve accuracy. Test incrementally.',
     },
   },
   {
@@ -597,8 +516,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Remove all examples from the Skill' },
         { id: 'd', text: 'Only use frontmatter, no body content' },
       ],
-      correct: 'a',
-      explanation: 'The lean pattern keeps SKILL.md focused on routing and core instructions, with detailed reference material in separate files.',
     },
   },
   {
@@ -611,8 +528,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A way to schedule Claude model updates' },
         { id: 'd', text: 'A calendar integration feature' },
       ],
-      correct: 'a',
-      explanation: 'Scheduled Tasks are recurring or on-demand tasks that run in Claude Desktop while the app is open and the computer is awake.',
     },
   },
   {
@@ -626,8 +541,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Local files on your machine' },
         { id: 'e', text: 'Other people\'s computers' },
       ],
-      correct: ['a', 'b', 'c', 'd'],
-      explanation: 'Tasks run as their own Cowork session with access to connectors, skills, plugins, and local files. They cannot access other computers.',
     },
   },
   {
@@ -640,8 +553,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A feature for organizing conversations' },
         { id: 'd', text: 'A way to schedule model training' },
       ],
-      correct: 'a',
-      explanation: 'Routines are saved Claude Code configurations (prompt + repos + connectors) that run on Anthropic\'s cloud — work continues when your laptop is closed.',
     },
   },
   {
@@ -653,8 +564,6 @@ export const QUESTION_BANK = [
         { id: 'b', text: 'Scheduled (time-based, recurring)' },
         { id: 'c', text: 'GitHub webhook (event-driven on PR/release)' },
       ],
-      correctOrder: ['b', 'c', 'a'],
-      explanation: 'Scheduled runs automatically on a timer (most automated). GitHub triggers on events. API requires an explicit HTTP call (least automated).',
     },
   },
   {
@@ -667,8 +576,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '15' },
         { id: 'd', text: 'Unlimited' },
       ],
-      correct: 'a',
-      explanation: 'Pro allows 5 daily Routines. Max allows 15. Team/Enterprise allows 25.',
     },
   },
   {
@@ -682,8 +589,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'A Slack message' },
         { id: 'e', text: 'A manual trigger from the Claude app' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Routines can be triggered by schedule, API, GitHub webhook, or manually. Slack messages are not a trigger type.',
     },
   },
   {
@@ -696,8 +601,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Only the branch name' },
         { id: 'd', text: 'Only the file changes' },
       ],
-      correct: 'a',
-      explanation: 'GitHub webhooks can filter on author, title, body, base/head branch, labels, draft status, merged status, and fork status.',
     },
   },
   {
@@ -710,8 +613,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Routines cannot push to any branch' },
         { id: 'd', text: 'Routines can only push to the main branch' },
       ],
-      correct: 'a',
-      explanation: 'By default, Routines can only push to branches prefixed with claude/. This prevents accidental pushes to main or production branches.',
     },
   },
   {
@@ -725,8 +626,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Deploy verification: post-deploy smoke checks and error scanning' },
         { id: 'e', text: 'Automatic model training on company data' },
       ],
-      correct: ['a', 'b', 'c', 'd'],
-      explanation: 'These are all documented Claude automation patterns. Claude does not train on company data.',
     },
   },
   {
@@ -739,8 +638,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A customer support feature' },
         { id: 'd', text: 'A way to manage team access to Claude' },
       ],
-      correct: 'a',
-      explanation: 'Managed Agents are scheduled deployments via the Deployments API that run agents on recurring cron schedules.',
     },
   },
   {
@@ -753,8 +650,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '10,000' },
         { id: 'd', text: 'Unlimited' },
       ],
-      correct: 'a',
-      explanation: 'Maximum 1,000 scheduled deployments per organization.',
     },
   },
   {
@@ -769,8 +664,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Direct access to the brand\'s Shopify admin panel' },
         { id: 'e', text: 'Response templates for common questions' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'A good Skill needs data (a), voice (b), escalation rules (c), and templates (e). Direct Shopify admin access (d) is a security risk.',
     },
   },
   {
@@ -784,8 +677,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Remove the Skill and have humans categorize all emails' },
         { id: 'd', text: 'Switch to a more expensive Claude model' },
       ],
-      correct: 'b',
-      explanation: 'A confidence threshold lets the Skill handle easy cases and humans handle ambiguous ones. This is the human-AI collaboration pattern.',
     },
   },
   {
@@ -799,8 +690,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Write the Skill prompt template with clear input/output rules' },
         { id: 'e', text: 'Upload invoice template and extraction rules as context' },
       ],
-      correctOrder: ['b', 'e', 'd', 'a', 'c'],
-      explanation: 'Identify edge cases first (b), set up context (e), write the prompt (d), test (a), then deploy (c).',
     },
   },
   {
@@ -813,8 +702,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Skills are for developers; Projects are for marketers' },
         { id: 'd', text: 'Skills are free; Projects require a paid plan' },
       ],
-      correct: 'a',
-      explanation: 'Skills are reusable prompt templates for specific tasks. Projects are persistent workspaces with uploaded files and conversation history.',
     },
   },
   {
@@ -829,8 +716,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Replace all human agents immediately to reduce costs' },
         { id: 'e', text: 'Create response templates for common question categories' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Proper deployment needs handoff rules (a), pilot testing (b), quality monitoring (c), and templates (e). Replacing all humans immediately (d) is risky.',
     },
   },
   {
@@ -843,8 +728,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Tell customers to only use English' },
         { id: 'd', text: 'Use a translation API before sending to Claude' },
       ],
-      correct: 'a',
-      explanation: 'Claude handles multiple languages — the issue is usually missing context. Adding language detection and templates is the simplest fix.',
     },
   },
   {
@@ -858,8 +741,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Add more categories to the Skill' },
         { id: 'd', text: 'Tell the client to simplify their requests' },
       ],
-      correct: 'a',
-      explanation: 'Most Skill failures are context problems. Review the context quality, add examples of complex requests, and test with edge cases.',
     },
   },
   {
@@ -873,8 +754,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Direct payment processing integration' },
         { id: 'e', text: 'Customer purchase history for personalized recommendations' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Product data (a), voice (b), escalation (c), and history (e) are essential. Payment processing (d) should not be in a recommendation Skill.',
     },
   },
   {
@@ -887,8 +766,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Add more examples and reference files' },
         { id: 'd', text: 'Monitor performance and iterate' },
       ],
-      correctOrder: ['b', 'c', 'a', 'd'],
-      explanation: 'Audit context first (b), add examples (c), test with edge cases (a), then monitor and iterate (d).',
     },
   },
 
@@ -906,8 +783,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'A pricing plan for enterprise customers' },
         { id: 'd', text: 'A security protocol for data encryption' },
       ],
-      correct: 'a',
-      explanation: 'MCP is an open standard by Anthropic for connecting AI tools to databases, APIs, tools, and services.',
     },
   },
   {
@@ -921,8 +796,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Social media platforms (Instagram, TikTok)' },
         { id: 'e', text: 'Development tools (GitHub, GitLab, Sentry)' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'MCP connects to databases, project management, communication, and development tools. Social media platforms are not directly supported via MCP.',
     },
   },
   {
@@ -935,8 +808,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '50+' },
         { id: 'd', text: '1,000+' },
       ],
-      correct: 'a',
-      explanation: 'Claude\'s connectors directory lists 950+ MCP servers.',
     },
   },
   {
@@ -949,8 +820,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'WebSocket (bidirectional)' },
         { id: 'd', text: 'SSE (deprecated)' },
       ],
-      correctOrder: ['a', 'b', 'c', 'd'],
-      explanation: 'HTTP is recommended for remote. stdio for local. WebSocket for bidirectional. SSE is deprecated.',
     },
   },
   {
@@ -963,8 +832,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Install via npm' },
         { id: 'd', text: 'Contact Anthropic support' },
       ],
-      correct: 'a',
-      explanation: 'MCP servers are added via CLI: claude mcp add <name> <command> or claude mcp add-json.',
     },
   },
   {
@@ -978,8 +845,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Give all team members full admin access' },
         { id: 'e', text: 'Use environment variable expansion for team sharing' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Use read-only access, no hardcoded credentials, least privilege, and env vars for sharing. Full admin access (d) violates least privilege.',
     },
   },
   {
@@ -992,8 +857,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Route 80% to Sonnet, 15% to Haiku, 5% to Opus' },
         { id: 'd', text: 'Route 80% to the cheapest model, 20% to the best' },
       ],
-      correct: 'a',
-      explanation: 'Route 80% of routine tasks to Haiku (cheapest), 15% to Sonnet (balanced), 5% to Opus (best quality). Teams using inverted distribution overpay 4-5x.',
     },
   },
   {
@@ -1006,8 +869,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Fable 5.1 ($10/$50 per M tokens)' },
         { id: 'd', text: 'Opus 5 ($5/$25 per M tokens)' },
       ],
-      correctOrder: ['b', 'a', 'd', 'c'],
-      explanation: 'Haiku ($1/$5) < Sonnet ($2/$10) < Opus ($5/$25) < Fable ($10/$50).',
     },
   },
   {
@@ -1020,8 +881,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Ask Claude for cost-saving advice' },
         { id: 'd', text: 'Use one model for all tasks' },
       ],
-      correct: 'a',
-      explanation: 'The Advisor Strategy pairs a fast executor (e.g., Sonnet) with a higher-intelligence advisor (e.g., Fable). You pay for the stronger model only on consultations.',
     },
   },
   {
@@ -1035,8 +894,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Caching works automatically on all requests' },
         { id: 'e', text: 'Up to 4 explicit cache breakpoints supported' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Caching gives 90% input cost reduction, breaks even at 2 calls, requires 1,024 tokens minimum, and supports 4 breakpoints. It does not work automatically on all requests.',
     },
   },
   {
@@ -1049,8 +906,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '10% discount for annual commitments' },
         { id: 'd', text: 'No discount available' },
       ],
-      correct: 'a',
-      explanation: 'Batch API offers 50% discount on all models for non-real-time work that completes within 24 hours.',
     },
   },
   {
@@ -1064,8 +919,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Always use the most expensive model for best quality' },
         { id: 'e', text: 'Output length control: explicit length instructions reduce output tokens 20-40%' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Model routing, caching, batch API, and output control are all proven techniques. Always using the most expensive model (d) increases costs unnecessarily.',
     },
   },
   {
@@ -1078,8 +931,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Token cost per request' },
         { id: 'd', text: 'Model selection' },
       ],
-      correct: 'a',
-      explanation: 'The effort parameter (low, medium, high, xhigh, max) governs thinking depth, tool calling, and self-verification. Higher effort = more thorough but more expensive.',
     },
   },
   {
@@ -1092,8 +943,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '500K tokens' },
         { id: 'd', text: '100K tokens' },
       ],
-      correct: 'a',
-      explanation: 'Opus, Sonnet, and Fable all have 1M token context windows. Haiku has 200K.',
     },
   },
   {
@@ -1107,8 +956,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Number of Claude queries per day' },
         { id: 'e', text: 'Time saved on repetitive tasks' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'CSAT (quality), throughput (b), cost efficiency (c), and time saved (e) are value metrics. Query count (d) is usage, not value.',
     },
   },
   {
@@ -1122,8 +969,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Reduce the number of users' },
         { id: 'd', text: 'Set shorter context windows for all users' },
       ],
-      correct: 'b',
-      explanation: 'Model selection is the biggest cost lever. Sonnet handles 80% of tasks well at a fraction of Opus cost. Reserve Opus for complex work.',
     },
   },
   {
@@ -1137,8 +982,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Build response templates for common categories' },
         { id: 'e', text: 'Roll out to 100% with human oversight' },
       ],
-      correctOrder: ['a', 'd', 'c', 'b', 'e'],
-      explanation: 'Define rules (a), build templates (d), pilot (c), set up monitoring (b), then full rollout (e).',
     },
   },
   {
@@ -1151,8 +994,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Fable (frontier model)' },
         { id: 'd', text: 'Sonnet (balanced)' },
       ],
-      correct: 'a',
-      explanation: 'Haiku handles classification, extraction, and routing at a fraction of the cost. It matches Sonnet within 0.3 percentage points on classification accuracy.',
     },
   },
   {
@@ -1166,8 +1007,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Unlimited usage with no limits' },
         { id: 'e', text: 'Custom data retention policies' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Enterprise includes SCIM, audit logs, HIPAA, RBAC, and custom retention. Usage is pooled, not unlimited.',
     },
   },
   {
@@ -1180,8 +1019,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: '200K tokens' },
         { id: 'd', text: 'Unlimited' },
       ],
-      correct: 'a',
-      explanation: 'Enterprise default is 500K tokens on the default model. The full 1M is available on specific models.',
     },
   },
   {
@@ -1194,8 +1031,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Only available on Free plans' },
         { id: 'd', text: 'A feature that deletes data after each conversation' },
       ],
-      correct: 'a',
-      explanation: 'ZDR is available for qualified accounts. However, Mythos-class models require 30-day data retention and are not available with ZDR.',
     },
   },
   {
@@ -1209,8 +1044,6 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'PCI DSS' },
         { id: 'e', text: 'EU AI Act compliance' },
       ],
-      correct: ['a', 'b', 'c', 'e'],
-      explanation: 'Anthropic has SOC 2 Type 2, ISO 27001, ISO 42001, and EU AI Act compliance. PCI DSS is not listed.',
     },
   },
   {
@@ -1223,8 +1056,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'AI companies must pay a tax on revenue' },
         { id: 'd', text: 'AI cannot be used for customer support' },
       ],
-      correct: 'a',
-      explanation: 'Article 14 requires effective human oversight for high-risk AI systems. This means HITL processes, explainability, and contestability.',
     },
   },
   {
@@ -1237,8 +1068,6 @@ export const QUESTION_BANK = [
         { id: 'c', text: 'Batch API (50% discount)' },
         { id: 'd', text: 'Output length control (20-40% reduction)' },
       ],
-      correctOrder: ['a', 'b', 'c', 'd'],
-      explanation: 'Caching gives the biggest per-call reduction (90%). Model routing affects volume. Batch API gives 50%. Output control gives 20-40%.',
     },
   },
   {
@@ -1252,57 +1081,22 @@ export const QUESTION_BANK = [
         { id: 'd', text: 'Sandboxed execution: agent loop never holds credentials' },
         { id: 'e', text: 'Audit logging: OTLP endpoint streams every tool invocation' },
       ],
-      correct: ['a', 'b', 'c', 'd', 'e'],
-      explanation: 'All five are documented security controls: identity, connector allowlists, per-tool approval, sandboxed execution, and audit logging.',
     },
   },
 ];
 
 // ═══════════════════════════════════════════════════════════════
-// SCORING — deterministic for all question types
+// SCORING — delegated to server (answers never on client)
 // ═══════════════════════════════════════════════════════════════
 
-export function scoreAttempt(questions, answers) {
-  let totalScore = 0;
-  let totalPossible = 0;
-
-  questions.forEach(q => {
-    totalPossible += q.points;
-    const answer = answers[q.id];
-    if (!answer) return;
-
-    if (q.type === 'single') {
-      if (answer === q.data.correct) totalScore += q.points;
-    } else if (q.type === 'multi') {
-      const correct = new Set(q.data.correct);
-      const selected = new Set(answer);
-      const matchCount = [...selected].filter(x => correct.has(x)).length;
-      const penalty = [...selected].filter(x => !correct.has(x)).length;
-      totalScore += Math.max(0, Math.round(q.points * (matchCount / correct.size) - penalty * 0.5));
-    } else if (q.type === 'ordering') {
-      const correctOrder = q.data.correctOrder;
-      const userOrder = answer;
-      if (JSON.stringify(correctOrder) === JSON.stringify(userOrder)) {
-        totalScore += q.points;
-      } else {
-        let correctPairs = 0;
-        for (let i = 0; i < correctOrder.length - 1; i++) {
-          const userI = userOrder.indexOf(correctOrder[i]);
-          const userJ = userOrder.indexOf(correctOrder[i + 1]);
-          if (userI < userJ) correctPairs++;
-        }
-        totalScore += Math.round(q.points * (correctPairs / (correctOrder.length - 1)));
-      }
-    }
+export async function submitAnswers(questionIds, answers) {
+  const res = await fetch('/api/training/assess/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questionIds, answers }),
   });
-
-  const percentage = totalPossible > 0 ? Math.round((totalScore / totalPossible) * 100) : 0;
-  return {
-    score: totalScore,
-    totalPossible,
-    percentage,
-    passed: percentage >= PASS_THRESHOLD,
-  };
+  if (!res.ok) throw new Error('Scoring failed');
+  return res.json();
 }
 
 // Proper Durstenfeld shuffle

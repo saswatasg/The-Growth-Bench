@@ -4,8 +4,8 @@ import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { ArrowRight, Check, Calendar, Users, Clock, BookOpen, MessageCircle, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageMeta from '@/components/PageMeta';
-import { formatINR, BASE_PRICE_PAISE } from '@/lib/training';
-import { fadeUp, staggerContainer, staggerChild } from '@/lib/motion';
+import { formatINR, BASE_PRICE_PAISE, NEXT_COHORT_DATE } from '@/lib/training';
+import { staggerContainer, staggerChild } from '@/lib/motion';
 
 const WHATS_LEAVE = [
   'Know exactly which Claude surface — chat, Projects, Artifacts, Claude Code, Cowork, Desktop — to reach for, for any task.',
@@ -139,7 +139,7 @@ const TrainingLanding = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="flex flex-wrap items-center justify-center gap-6 mt-8 text-body-sm text-mute"
           >
-            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Next live cohort: October 2026</span>
+            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Next live cohort: {NEXT_COHORT_DATE}</span>
             <span className="flex items-center gap-2"><Users className="w-4 h-4" /> 12–35 per cohort</span>
             <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> 3 × 2-hour sessions</span>
           </motion.div>
@@ -366,7 +366,7 @@ const TrainingLanding = () => {
                   <span className="font-display text-heading-lg">85%</span>
                 </div>
                 <div className="flex justify-center gap-4 text-caption-sm text-mute mb-4">
-                  <span>Issued: October 2026</span>
+                  <span>Issued: {NEXT_COHORT_DATE}</span>
                   <span className="font-mono">GB-CPT-XXXXXXXX</span>
                 </div>
                 <div className="border-b border-ink w-28 mx-auto mb-2" />

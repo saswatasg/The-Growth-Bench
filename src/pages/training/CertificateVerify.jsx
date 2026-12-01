@@ -57,7 +57,7 @@ const CertificateVerify = () => {
       {/* Breadcrumb */}
       <div className="bg-canvas pt-6">
         <div className="container-site">
-          <nav className="flex items-center gap-2 text-body-sm text-mute">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-sm text-mute">
             <Link to="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <Link to="/training/claude-practitioner" className="hover:text-ink transition-colors">Training</Link>

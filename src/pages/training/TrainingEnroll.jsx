@@ -9,10 +9,13 @@ import RosterTable from '@/components/training/RosterTable';
 import { calculatePricing, validateDiscountCode, validateRoster, formatINR, MAX_SELF_SERVE_SEATS, sendEnrollmentToCompany, sendConfirmationToRegistrant } from '@/lib/training';
 import { createEnrollment, createRosterEntries } from '@/lib/supabase';
 import { loadRazorpayScript, getRazorpayKeyId, createRazorpayOrder, verifyRazorpayPayment, openRazorpayCheckout } from '@/lib/razorpay';
-import { fadeUp } from '@/lib/motion';
-
 const COMPANY_SIZES = ['1–10', '11–50', '51–200', '201–500', '500+'];
 const DELIVERY_OPTIONS = ['Virtual', 'On-site', 'Either'];
+const newRosterRow = () => ({
+  id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `r-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  name: '',
+  email: '',
+});
 
 const TrainingEnroll = () => {
   const [seatCount, setSeatCount] = React.useState(1);
@@ -23,17 +26,20 @@ const TrainingEnroll = () => {
   const [consent, setConsent] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [orderResult, setOrderResult] = React.useState(null);
+  const [storageError, setStorageError] = React.useState('');
+  const [retryingStorage, setRetryingStorage] = React.useState(false);
+  const [paymentError, setPaymentError] = React.useState('');
 
   const [form, setForm] = React.useState({
     companyName: '', contactPerson: '', contactEmail: '', contactPhone: '',
     companySize: '', preferredDelivery: 'virtual',
   });
-  const [roster, setRoster] = React.useState([{ name: '', email: '' }]);
+  const [roster, setRoster] = React.useState([newRosterRow()]);
 
   // Sync roster rows with seat count
   React.useEffect(() => {
     if (roster.length < seatCount) {
-      const extra = Array.from({ length: seatCount - roster.length }, () => ({ name: '', email: '' }));
+      const extra = Array.from({ length: seatCount - roster.length }, newRosterRow);
       setRoster([...roster, ...extra]);
     } else if (roster.length > seatCount) {
       setRoster(roster.slice(0, seatCount));
@@ -181,6 +187,7 @@ const TrainingEnroll = () => {
         })));
       } catch (e) {
         console.warn('Supabase storage failed:', e);
+        setStorageError('Your payment was successful, but we could not save your enrollment details. Please contact support with your Order ID: ' + paymentResult.razorpay_order_id);
       }
 
       // Step 6: Send emails
@@ -195,7 +202,7 @@ const TrainingEnroll = () => {
         return;
       }
       console.error('Payment failed:', e);
-      alert(e.message || 'Payment failed. Please try again.');
+      setPaymentError(e.message || 'Payment failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -226,6 +233,52 @@ const TrainingEnroll = () => {
               </div>
             </div>
             <p className="text-body-sm text-mute mt-6">A confirmation summary has been sent to {orderResult.contactEmail}. We'll confirm your enrollment within 72 hours.</p>
+
+            {storageError && (
+              <div className="mt-6 p-4 bg-sale/5 border border-sale text-left">
+                <p className="text-body-sm text-sale font-medium">Notice</p>
+                <p className="text-body-sm text-mute mt-1">{storageError}</p>
+                <Button size="sm" variant="outline" className="mt-3" onClick={async () => {
+                  setRetryingStorage(true);
+                  try {
+                    const enrollment = await createEnrollment({
+                      company_name: orderResult.companyName,
+                      contact_person: orderResult.contactPerson,
+                      contact_email: orderResult.contactEmail,
+                      contact_phone: orderResult.contactPhone || '',
+                      company_size: orderResult.companySize || '',
+                      preferred_delivery: orderResult.preferredDelivery || 'virtual',
+                      seat_count: orderResult.seatCount,
+                      discount_code: orderResult.discountCode || null,
+                      discount_amount_paise: orderResult.discount,
+                      total_paise: orderResult.total,
+                      razorpay_order_id: orderResult.orderId,
+                      razorpay_payment_id: '',
+                      status: 'paid',
+                    });
+                    await createRosterEntries(orderResult.roster.filter(r => r.name && r.email).map(r => ({
+                      enrollment_id: enrollment.id,
+                      participant_name: r.name,
+                      email: r.email,
+                      consent_given: true,
+                    })));
+                    setStorageError('');
+                  } catch (e) {
+                    console.warn('Retry failed:', e);
+                  }
+                  setRetryingStorage(false);
+                }} disabled={retryingStorage}>
+                  {retryingStorage ? 'Retrying...' : 'Retry saving enrollment'}
+                </Button>
+              </div>
+            )}
+
+            {!storageError && (
+              <div className="mt-6 p-4 bg-success/5 border border-success text-left">
+                <p className="text-body-sm text-success font-medium">Enrollment saved</p>
+                <p className="text-body-sm text-mute mt-1">Your enrollment details have been recorded. We'll be in touch soon.</p>
+              </div>
+            )}
 
             <div className="mt-8 p-6 bg-canvas border border-hairline-soft text-left">
               <h3 className="text-heading-md text-ink mb-4">What happens next</h3>
@@ -267,7 +320,7 @@ const TrainingEnroll = () => {
       <section className="bg-canvas py-[60px] md:py-[100px]">
         <div className="container-site">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-body-sm text-mute mb-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-sm text-mute mb-8">
             <Link to="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <Link to="/training/claude-practitioner" className="hover:text-ink transition-colors">Training</Link>
@@ -355,6 +408,11 @@ const TrainingEnroll = () => {
 
               {/* Submit */}
               <div>
+                {paymentError && (
+                  <div className="mb-4 p-3 bg-sale/5 border border-sale text-body-sm text-sale">
+                    {paymentError}
+                  </div>
+                )}
                 {isBulk ? (
                   <a href={`mailto:hello@thegrowthbench.com?subject=Bulk training inquiry (${seatCount} seats)`}>
                     <Button size="lg" variant="outline">Contact us for bulk pricing <ArrowRight className="w-4 h-4 ml-2" /></Button>

@@ -2,7 +2,19 @@
 // key_id is fetched from server at runtime (never in client bundle)
 // key_secret NEVER leaves the server
 
-const API_URL = '';
+const API_URL = import.meta.env.VITE_API_URL || '';
+
+// Fetch with timeout
+async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // Load Razorpay Checkout.js script dynamically (singleton)
 let razorpayPromise = null;
@@ -38,7 +50,7 @@ export function loadRazorpayScript() {
 
 // Fetch Razorpay key_id from server
 export async function getRazorpayKeyId() {
-  const res = await fetch(`${API_URL}/api/razorpay/config`);
+  const res = await fetchWithTimeout(`${API_URL}/api/razorpay/config`);
   if (!res.ok) throw new Error('Failed to get payment config');
   const data = await res.json();
   return data.keyId;
@@ -46,7 +58,7 @@ export async function getRazorpayKeyId() {
 
 // Create order via server
 export async function createRazorpayOrder({ seatCount, discountCode }) {
-  const res = await fetch(`${API_URL}/api/razorpay/order`, {
+  const res = await fetchWithTimeout(`${API_URL}/api/razorpay/order`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ seatCount, discountCode: discountCode || '' }),
@@ -62,7 +74,7 @@ export async function createRazorpayOrder({ seatCount, discountCode }) {
 
 // Verify payment via server
 export async function verifyRazorpayPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) {
-  const res = await fetch(`${API_URL}/api/razorpay/verify`, {
+  const res = await fetchWithTimeout(`${API_URL}/api/razorpay/verify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ razorpay_order_id, razorpay_payment_id, razorpay_signature }),

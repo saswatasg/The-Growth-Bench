@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { useBookingModal } from '@/context/BookingModalContext';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
 import { WHATSAPP_URL } from '@/lib/constants';
+import { CONTACT_EMAIL } from '@/lib/training';
 
 const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/services', label: 'Services' },
+  { to: '/training/claude-practitioner', label: 'Training' },
   { to: '/proof', label: 'Case Studies' },
   { to: '/resources', label: 'Insights' },
   { to: '/about', label: 'About' },
@@ -40,6 +42,9 @@ const Header = () => {
 
   return (
     <>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-canvas focus:px-4 focus:py-2 focus:border focus:border-ink focus:text-ink">
+        Skip to content
+      </a>
       <motion.div
         className="fixed top-0 left-0 right-0 h-0.5 bg-ink origin-left z-[70]"
         style={{ scaleX }}
@@ -155,10 +160,10 @@ const Header = () => {
                 {/* Quick links */}
                 <div className="mt-6 space-y-3">
                   <a
-                    href="mailto:saswatasg@gmail.com"
+                    href={`mailto:${CONTACT_EMAIL}`}
                     className="flex items-center gap-3 py-2 text-body-sm text-mute no-underline hover:text-ink transition-colors"
                   >
-                    <Mail className="w-4 h-4" /> saswatasg@gmail.com
+                    <Mail className="w-4 h-4" /> {CONTACT_EMAIL}
                   </a>
                   <a
                     href={WHATSAPP_URL}

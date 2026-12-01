@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button } from '@/components/ui/button';
 import PageMeta from '@/components/PageMeta';
-import { loadPosts, loadCTAs } from '@/lib/blogUtils';
+import { loadCTAs, fetchPostsFromSupabase } from '@/lib/blogUtils';
 import { useBookingModal } from '@/context/BookingModalContext';
 import { WHATSAPP_URL, SITE_URL } from '@/lib/constants';
 
@@ -27,8 +27,8 @@ const BlogPost = () => {
   const [ctas, setCtas] = useState(null);
 
   useEffect(() => {
-    setPosts(loadPosts());
     setCtas(loadCTAs());
+    fetchPostsFromSupabase().then(setPosts);
   }, []);
 
   const post = posts.find((p) => p.slug === slug);

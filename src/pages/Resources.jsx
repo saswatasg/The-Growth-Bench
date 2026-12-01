@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Workflow, TrendingUp } from 'lucide-react';
 import PageMeta from '@/components/PageMeta';
-import { loadPosts } from '@/lib/blogUtils';
+import { fetchPostsFromSupabase } from '@/lib/blogUtils';
 import { fadeUp } from '@/lib/motion';
 
 const Resources = () => {
@@ -12,7 +12,7 @@ const Resources = () => {
   const activeCategory = searchParams.get('category') || 'All';
 
   useEffect(() => {
-    setPosts(loadPosts());
+    fetchPostsFromSupabase().then(setPosts);
   }, []);
 
   const categories = ['All', ...new Set(posts.map((p) => p.category))];

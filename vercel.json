@@ -1,5 +1,5 @@
 {
-  "buildCommand": "rm -rf node_modules/.vite dist && npm run build",
+  "buildCommand": "rm -rf node_modules/.vite dist; node tools/generate-llms.js || true; npx vite build --force; node tools/prerender-meta.js",
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
@@ -10,9 +10,10 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Origin", "value": "https://www.thegrowthbench.com" },
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, PUT, DELETE, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "*" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization, X-CSRF-Token" },
+        { "key": "Access-Control-Max-Age", "value": "86400" },
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
       ]
     },
@@ -22,7 +23,9 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://www.google-analytics.com https://vitals.vercel-insights.com https://uwuyyfxhxjdfbrelmjih.supabase.co wss://uwuyyfxhxjdfbrelmjih.supabase.co; frame-src https://js.razorpay.com https://calendar.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" }
       ]
     },
     {

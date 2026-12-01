@@ -1,11 +1,17 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useBookingModal } from '@/context/BookingModalContext';
 
+const HIDE_ON_PATHS = ['/training/', '/get-started'];
+
 const StickyMobileCTA = () => {
   const { openBookingModal } = useBookingModal();
+  const { pathname } = useLocation();
+
+  if (HIDE_ON_PATHS.some(p => pathname.startsWith(p))) return null;
 
   return (
     <motion.div

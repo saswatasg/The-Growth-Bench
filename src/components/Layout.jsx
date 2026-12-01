@@ -12,7 +12,7 @@ const Layout = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-grow flex flex-col">
+      <main id="main-content" className="flex-grow flex flex-col">
         {children}
       </main>
       {!HIDE_PREFOOTER.includes(pathname) && <PreFooterCTA />}

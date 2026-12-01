@@ -6,6 +6,9 @@ export const PASS_THRESHOLD = 60; // percent
 export const MAX_ATTEMPTS = 2;
 export const TIMER_MINUTES = 40;
 export const QUESTION_COUNT = 20;
+export const NEXT_COHORT_DATE = 'October 2026';
+export const CONTACT_EMAIL = 'saswatasg@gmail.com';
+export const CONTACT_PHONE = '+91 9836312162';
 
 // Discount codes — hardcoded config
 export const DISCOUNT_CODES = [
@@ -60,14 +63,16 @@ export function formatINR(paise) {
 export function generateCertId() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1 for clarity
   let id = 'GB-CPT-';
+  const randomValues = new Uint8Array(8);
+  crypto.getRandomValues(randomValues);
   for (let i = 0; i < 8; i++) {
-    id += chars[Math.floor(Math.random() * chars.length)];
+    id += chars[randomValues[i] % chars.length];
   }
   return id;
 }
 
 export function validateEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
 export function validateRoster(rows) {
@@ -79,24 +84,15 @@ export function validateRoster(rows) {
       errors.push({ row: i, field: 'email', message: 'Email is required' });
     } else if (!validateEmail(row.email)) {
       errors.push({ row: i, field: 'email', message: 'Invalid email format' });
-    } else if (emails.has(row.email.trim().toLowerCase())) {
-      errors.push({ row: i, field: 'email', message: 'Duplicate email' });
+    } else {
+      const normalized = row.email.trim().toLowerCase();
+      if (emails.has(normalized)) {
+        errors.push({ row: i, field: 'email', message: 'Duplicate email' });
+      }
+      emails.add(normalized);
     }
-    emails.add(row.email?.trim().toLowerCase());
   });
   return errors;
-}
-
-// Mock order creation — swap for Razorpay later
-export async function createOrder(enrollmentData) {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 1500));
-  return {
-    orderId: `TGB-${Date.now()}`,
-    status: 'confirmed',
-    ...enrollmentData,
-    createdAt: new Date().toISOString(),
-  };
 }
 
 // Web3Forms email notification — sends to company with all details
@@ -111,7 +107,7 @@ export async function sendEnrollmentToCompany(orderData) {
         access_key: WEB3FORMS_KEY,
         subject: `New Training Enrollment: ${orderData.companyName} (${orderData.seatCount} seats)`,
         from_name: 'The Growth Bench Training',
-        to: 'saswatasg@gmail.com',
+        to: CONTACT_EMAIL,
         company: orderData.companyName,
         contact_person: orderData.contactPerson,
         contact_email: orderData.contactEmail,
@@ -142,8 +138,8 @@ export async function sendConfirmationToRegistrant(orderData) {
         subject: `We received your Claude Practitioner Training enrollment`,
         from_name: 'The Growth Bench',
         to: orderData.contactEmail,
-        reply_to: 'saswatasg@gmail.com',
-        message: `Hi ${orderData.contactPerson},\n\nThank you for enrolling your team in the Claude Practitioner Training program.\n\nWe've received your registration for ${orderData.seatCount} seat(s) from ${orderData.companyName}.\n\nHere's what happens next:\n- We'll review your enrollment and confirm within 72 hours\n- You'll receive a calendar invite with session links and materials\n- Each participant will get their assessment link after Day 3\n\nOrder ID: ${orderData.orderId}\nTotal: ${formatINR(orderData.total)}\n\nIf you have any questions, reply to this email or WhatsApp us at +91 9836312162.\n\nBest regards,\nThe Growth Bench`,
+        reply_to: CONTACT_EMAIL,
+        message: `Hi ${orderData.contactPerson},\n\nThank you for enrolling your team in the Claude Practitioner Training program.\n\nWe've received your registration for ${orderData.seatCount} seat(s) from ${orderData.companyName}.\n\nHere's what happens next:\n- We'll review your enrollment and confirm within 72 hours\n- You'll receive a calendar invite with session links and materials\n- Each participant will get their assessment link after Day 3\n\nOrder ID: ${orderData.orderId}\nTotal: ${formatINR(orderData.total)}\n\nIf you have any questions, reply to this email or WhatsApp us at ${CONTACT_PHONE}.\n\nBest regards,\nThe Growth Bench`,
       }),
     });
   } catch (e) {
@@ -164,6 +160,7 @@ export async function sendCertificateEmail(certData) {
         subject: `Your Claude Practitioner Certificate — ${certData.certId}`,
         from_name: 'The Growth Bench Training',
         to: certData.email,
+        reply_to: CONTACT_EMAIL,
         candidate: certData.candidateName,
         certId: certData.certId,
         verifyUrl: `https://www.thegrowthbench.com/training/claude-practitioner/verify?id=${certData.certId}`,

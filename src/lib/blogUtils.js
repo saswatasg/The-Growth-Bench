@@ -1,6 +1,9 @@
 import { blogPosts as defaultPosts } from '@/content/blog';
+import { testimonialsData as defaultTestimonials } from '@/data/testimonials';
+import { supabase } from '@/lib/supabase';
 
 const STORAGE_KEY = 'tgb_blog_posts';
+const TESTIMONIALS_KEY = 'tgb_testimonials';
 const CTAS_KEY = 'tgb_blog_ctas';
 
 export const defaultCTAs = {
@@ -31,3 +34,53 @@ export const loadCTAs = () => {
   } catch {}
   return { ...defaultCTAs };
 };
+
+export async function fetchPostsFromSupabase() {
+  if (!supabase) return loadPosts();
+
+  try {
+    const { data, error } = await supabase
+      .from('site_content')
+      .select('content_json')
+      .eq('content_type', 'blog_post')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false });
+
+    if (error || !data?.length) return loadPosts();
+
+    const posts = data.map(row => row.content_json).filter(Boolean);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    } catch {}
+
+    return posts;
+  } catch {
+    return loadPosts();
+  }
+}
+
+export async function fetchTestimonialsFromSupabase() {
+  if (!supabase) return defaultTestimonials;
+
+  try {
+    const { data, error } = await supabase
+      .from('site_content')
+      .select('content_json')
+      .eq('content_type', 'testimonial')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false });
+
+    if (error || !data?.length) return defaultTestimonials;
+
+    const testimonials = data.map(row => row.content_json).filter(Boolean);
+
+    try {
+      localStorage.setItem(TESTIMONIALS_KEY, JSON.stringify(testimonials));
+    } catch {}
+
+    return testimonials;
+  } catch {
+    return defaultTestimonials;
+  }
+}

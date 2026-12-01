@@ -13,6 +13,17 @@ import StickyMobileCTA from '@/components/StickyMobileCTA';
 import { Toaster } from '@/components/ui/sonner';
 
 function App() {
+  // Non-www → www redirect (client-side, runs before any API calls)
+  React.useEffect(() => {
+    const { hostname, protocol, pathname, search, hash } = window.location;
+    if (
+      hostname === 'thegrowthbench.com' &&
+      !window.location.hostname.startsWith('www.')
+    ) {
+      window.location.replace(`https://www.thegrowthbench.com${pathname}${search}${hash}`);
+    }
+  }, []);
+
   return (
     <HelmetProvider>
       <MotionConfig reducedMotion="user">

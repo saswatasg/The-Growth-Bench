@@ -2,8 +2,14 @@ import React from 'react';
 import { Plus, X } from 'lucide-react';
 
 const RosterTable = ({ rows, setRows, setSeatCount, errors }) => {
+  const makeRow = () => ({
+    id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `r-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    name: '',
+    email: '',
+  });
+
   const addRow = () => {
-    const newRows = [...rows, { name: '', email: '' }];
+    const newRows = [...rows, makeRow()];
     setRows(newRows);
     setSeatCount?.(newRows.length);
   };
@@ -34,7 +40,7 @@ const RosterTable = ({ rows, setRows, setSeatCount, errors }) => {
 
       <div className="space-y-3">
         {rows.map((row, i) => (
-          <div key={`${row.email}-${i}`} className="flex gap-3 items-start">
+          <div key={row.id ?? i} className="flex gap-3 items-start">
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-caption-sm text-mute mb-1 block">Name *</label>

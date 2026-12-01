@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Search, Award, XCircle, Download, Plus, Users } from 'lucide-react';
+import { Search, Award, XCircle, Download, Plus, Users, Eye, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageMeta from '@/components/PageMeta';
 import { listCertificates, issueCertificate, revokeCertificate, listEnrollments, listAuditLog, addAuditLog, exportCertificatesCSV } from '@/lib/supabase';
 import { generateCertId, formatINR } from '@/lib/training';
+import { buildCertificateData, generateCertificateHTML } from '@/lib/certificates';
 import { fadeUp } from '@/lib/motion';
 
 const AdminCertificates = () => {
@@ -14,6 +15,12 @@ const AdminCertificates = () => {
   const [auditLog, setAuditLog] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(false);
+  const [toast, setToast] = React.useState('');
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  };
 
   React.useEffect(() => {
     loadData();
@@ -57,8 +64,10 @@ const AdminCertificates = () => {
         details: { candidate: rosterEntry.participant_name, company: enrollment.company_name },
       });
       loadData();
+      showToast(`Certificate ${certId} issued to ${rosterEntry.participant_name}`);
     } catch (e) {
       console.warn('Issue failed (mock mode):', e);
+      showToast('Failed to issue certificate');
     }
   };
 
@@ -68,8 +77,10 @@ const AdminCertificates = () => {
       await revokeCertificate(certId, 'admin');
       await addAuditLog({ cert_id: certId, action: 'revoked', performed_by: 'admin', details: {} });
       loadData();
+      showToast(`Certificate ${certId} revoked`);
     } catch (e) {
       console.warn('Revoke failed (mock mode):', e);
+      showToast('Failed to revoke certificate');
     }
   };
 
@@ -83,8 +94,10 @@ const AdminCertificates = () => {
       a.download = 'certificates.csv';
       a.click();
       URL.revokeObjectURL(url);
+      showToast('CSV exported successfully');
     } catch (e) {
       console.warn('Export failed:', e);
+      showToast('Failed to export CSV');
     }
   };
 
@@ -100,6 +113,12 @@ const AdminCertificates = () => {
 
       <section className="bg-canvas py-[48px] md:py-[80px]">
         <div className="container-site">
+          {toast && (
+            <div className="mb-6 p-3 bg-success/10 border border-success flex items-center gap-2 text-body-sm text-success">
+              <CheckCircle className="w-4 h-4" /> {toast}
+            </div>
+          )}
+
           <div className="mb-8">
             <span className="text-label-xs text-mute uppercase tracking-wider">Admin</span>
             <h1 className="font-display text-heading-xl text-ink mt-2 leading-none">Certificate Management</h1>
@@ -215,10 +234,27 @@ const AdminCertificates = () => {
                           </td>
                           <td className="py-3">
                             {c.status === 'active' && (
-                              <button onClick={() => handleRevoke(c.cert_id)}
-                                className="text-caption-sm text-sale hover:text-ink transition-colors">
-                                Revoke
-                              </button>
+                              <div className="flex items-center gap-2">
+                                <button onClick={() => {
+                                  const data = buildCertificateData(c);
+                                  const html = generateCertificateHTML(data);
+                                  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Certificate — ${c.cert_id}</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f5f5;}</style></head><body>${html}</body></html>`;
+                                  const blob = new Blob([fullHtml], { type: 'text/html' });
+                                  const a = document.createElement('a');
+                                  a.href = URL.createObjectURL(blob);
+                                  a.download = `certificate-${c.cert_id}.html`;
+                                  a.click();
+                                  URL.revokeObjectURL(a.href);
+                                }}
+                                  className="text-caption-sm text-ink hover:text-mute transition-colors"
+                                  aria-label={`Preview certificate for ${c.candidate_name}`}>
+                                  <Eye className="w-3.5 h-3.5 inline mr-1" /> Preview
+                                </button>
+                                <button onClick={() => handleRevoke(c.cert_id)}
+                                  className="text-caption-sm text-sale hover:text-ink transition-colors">
+                                  Revoke
+                                </button>
+                              </div>
                             )}
                           </td>
                         </tr>
