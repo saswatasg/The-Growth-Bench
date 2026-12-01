@@ -109,7 +109,7 @@ const BlogPost = () => {
             </div>
           )}
 
-          <div className="text-body-md text-mute leading-relaxed space-y-4 overflow-x-auto break-words [&_h2]:font-display [&_h2]:text-heading-xl [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-4 [&_h3]:text-heading-md [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-3 [&_a]:text-ink [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:text-body-sm [&_img]:max-w-full [&_table]:overflow-x-auto [&_table]:block">
+          <div className="text-body-md text-mute leading-relaxed space-y-4 overflow-x-auto break-words [&_h2]:font-display [&_h2]:text-heading-xl [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-4 [&_h3]:text-heading-md [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-3 [&_a]:text-ink [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:text-body-sm [&_img]:max-w-full [&_table]:overflow-x-auto [&_table]:block [&_table]:my-6 [&_table]:text-body-sm [&_th]:text-left [&_th]:font-medium [&_th]:text-ink [&_th]:py-2 [&_th]:pr-6 [&_th]:border-b [&_th]:border-hairline [&_td]:py-2 [&_td]:pr-6 [&_td]:align-top [&_td]:border-b [&_td]:border-hairline-soft [&_blockquote]:border-l-[3px] [&_blockquote]:border-ink [&_blockquote]:bg-soft-cloud [&_blockquote]:px-5 [&_blockquote]:py-3">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {post.body}
             </ReactMarkdown>
