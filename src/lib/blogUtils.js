@@ -35,8 +35,24 @@ export const loadCTAs = () => {
   return { ...defaultCTAs };
 };
 
+const postTime = (p) => {
+  const t = Date.parse(p?.published || `1 ${p?.date || ""}`);
+  return Number.isNaN(t) ? 0 : t;
+};
+
+/**
+ * Posts from src/content/blog.js (written by the blog engine) merged with posts
+ * published from the admin (Supabase). Same slug: the admin version wins, keeping
+ * any fields only the file has. Newest first.
+ */
+export function mergePosts(remote = []) {
+  const bySlug = new Map(defaultPosts.map((p) => [p.slug, p]));
+  for (const p of remote) if (p?.slug) bySlug.set(p.slug, { ...bySlug.get(p.slug), ...p });
+  return [...bySlug.values()].sort((a, b) => postTime(b) - postTime(a));
+}
+
 export async function fetchPostsFromSupabase() {
-  if (!supabase) return loadPosts();
+  if (!supabase) return mergePosts();
 
   try {
     const { data, error } = await supabase
@@ -46,9 +62,9 @@ export async function fetchPostsFromSupabase() {
       .eq('status', 'published')
       .order('published_at', { ascending: false });
 
-    if (error || !data?.length) return loadPosts();
+    if (error || !data?.length) return mergePosts();
 
-    const posts = data.map(row => row.content_json).filter(Boolean);
+    const posts = mergePosts(data.map(row => row.content_json).filter(Boolean));
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
@@ -56,7 +72,7 @@ export async function fetchPostsFromSupabase() {
 
     return posts;
   } catch {
-    return loadPosts();
+    return mergePosts();
   }
 }
 

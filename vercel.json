@@ -2,6 +2,12 @@
   "buildCommand": "rm -rf node_modules/.vite dist; node tools/generate-llms.js || true; npx vite build --force; node tools/prerender-meta.js",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    { "source": "/insights/:slug/", "destination": "/resources/:slug/", "permanent": true },
+    { "source": "/insights/:slug", "destination": "/resources/:slug/", "permanent": true },
+    { "source": "/insights/", "destination": "/resources/", "permanent": true },
+    { "source": "/insights", "destination": "/resources/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }

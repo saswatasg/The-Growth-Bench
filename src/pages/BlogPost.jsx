@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button } from '@/components/ui/button';
 import PageMeta from '@/components/PageMeta';
-import { loadCTAs, fetchPostsFromSupabase } from '@/lib/blogUtils';
+import { loadCTAs, fetchPostsFromSupabase, mergePosts } from '@/lib/blogUtils';
 import { useBookingModal } from '@/context/BookingModalContext';
 import { WHATSAPP_URL, SITE_URL } from '@/lib/constants';
 
@@ -23,7 +23,8 @@ const slugToCategoryImage = {
 const BlogPost = () => {
   const { openBookingModal } = useBookingModal();
   const { slug } = useParams();
-  const [posts, setPosts] = useState([]);
+  // Start from the posts in the bundle, so a post never flashes "not found" while the admin posts load.
+  const [posts, setPosts] = useState(() => mergePosts());
   const [ctas, setCtas] = useState(null);
 
   useEffect(() => {
@@ -64,10 +65,12 @@ const BlogPost = () => {
     "description": post.description,
     "mainEntityOfPage": postUrl,
     "inLanguage": "en",
-    "datePublished": dateToISO(post.date),
-    "dateModified": dateToISO(post.date),
+    "datePublished": post.published || dateToISO(post.date),
+    "dateModified": post.updated || post.published || dateToISO(post.date),
     "image": postImage,
-    "author": { "@type": "Organization", "name": "The Growth Bench", "url": `${SITE_URL}/about/` },
+    "author": post.author
+      ? { "@type": "Person", "@id": "https://saswatasg.com/#person", "name": post.author, "url": "https://saswatasg.com/about", "sameAs": ["https://saswatasg.com", "https://www.linkedin.com/in/saswatasg/"] }
+      : { "@type": "Organization", "name": "The Growth Bench", "url": `${SITE_URL}/about/` },
     "publisher": { "@type": "Organization", "name": "The Growth Bench", "logo": { "@type": "ImageObject", "url": `${SITE_URL}/assets/images/og-card.png` } },
   };
 
@@ -90,6 +93,7 @@ const BlogPost = () => {
               <span className="text-label-xs text-mute bg-soft-cloud px-3 py-1 rounded-full uppercase">{post.category}</span>
               <span className="text-caption-sm text-mute">{post.date}</span>
               <span className="text-caption-sm text-mute">{post.readTime} min read</span>
+              {post.author && <span className="text-caption-sm text-mute">By {post.author}</span>}
             </div>
 
             <h1 className="font-display text-heading-xl md:text-display-md text-ink leading-none">{post.title}</h1>
@@ -97,6 +101,13 @@ const BlogPost = () => {
           </div>
 
           <div className="border-t border-hairline-soft pt-8"></div>
+
+          {post.answer && (
+            <div className="border-l-[3px] border-ink bg-soft-cloud p-5 mb-10 text-body-md text-ink leading-relaxed [&_a]:underline [&_p]:m-0">
+              <p className="text-label-xs uppercase text-mute mb-2">The short answer</p>
+              <ReactMarkdown>{post.answer}</ReactMarkdown>
+            </div>
+          )}
 
           <div className="text-body-md text-mute leading-relaxed space-y-4 overflow-x-auto break-words [&_h2]:font-display [&_h2]:text-heading-xl [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-4 [&_h3]:text-heading-md [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-3 [&_a]:text-ink [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_p]:mb-4 [&_pre]:overflow-x-auto [&_pre]:text-body-sm [&_img]:max-w-full [&_table]:overflow-x-auto [&_table]:block">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -123,7 +134,7 @@ const BlogPost = () => {
                 {post.faq.map((item, i) => (
                   <div key={i}>
                     <h3 className="text-heading-md text-ink mb-2">{item.q}</h3>
-                    <p className="text-body-sm text-mute leading-relaxed">{item.a}</p>
+                    <div className="text-body-sm text-mute leading-relaxed [&_a]:text-ink [&_a]:underline [&_p]:m-0"><ReactMarkdown>{item.a}</ReactMarkdown></div>
                   </div>
                 ))}
               </div>
@@ -133,7 +144,7 @@ const BlogPost = () => {
                   "mainEntity": post.faq.map((item) => ({
                     "@type": "Question",
                     "name": item.q,
-                    "acceptedAnswer": { "@type": "Answer", "text": item.a },
+                    "acceptedAnswer": { "@type": "Answer", "text": String(item.a).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "") },
                   })),
                 })}} />
             </div>

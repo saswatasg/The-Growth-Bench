@@ -1,8 +1,14 @@
 import React, { Suspense } from 'react';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import AdminRoute from '@/components/AdminRoute';
 import PageTransition from '@/components/PageTransition';
+
+/** Old /insights/<slug> addresses open the same post under /resources. */
+function InsightsRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/resources/${slug}`} replace />;
+}
 
 const Home = React.lazy(() => import('@/pages/Home'));
 const Services = React.lazy(() => import('@/pages/Services'));
@@ -90,7 +96,7 @@ const RoutesConfig = () => {
         <Route path="/case-studies" element={<Navigate to="/proof" replace />} />
         <Route path="/compare" element={<Navigate to="/proof" replace />} />
         <Route path="/insights" element={<Navigate to="/resources" replace />} />
-        <Route path="/insights/:slug" element={<Navigate to="/resources" replace />} />
+        <Route path="/insights/:slug" element={<InsightsRedirect />} />
         <Route path="/pricing" element={<Navigate to="/get-started" replace />} />
         <Route path="/work-with-us" element={<Navigate to="/get-started" replace />} />
         <Route path="/past-projects" element={<Navigate to="/proof" replace />} />
